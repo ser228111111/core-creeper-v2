@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="CORE CREEPER — подземный 2D-клон Core Keeper с крафтом 3x3 и пасхалками Minecraft. 100% процедурная графика.">
+  <title>CORE CREEPER</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ============================================================ -->
+  <!-- ЭКРАН ЗАГРУЗКИ: логотип, пиксельная морда крипера, прогресс   -->
+  <!-- ============================================================ -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-inner">
+      <div class="creeper-face" aria-hidden="true">
+        <div class="creeper-pixels"></div>
+      </div>
+      <h1 class="game-logo">CORE<span class="logo-accent">CREEPER</span></h1>
+      <p class="game-subtitle">Подземелья &middot; Крафт 3&times;3 &middot; Автоматизация</p>
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill" class="loading-bar-fill"></div>
+      </div>
+      <p id="loading-status" class="loading-status">Пробуждение Древнего Ядра...</p>
+      <p id="loading-tip" class="loading-tip">Совет: дикие корни отрастают снова — бесконечная древесина.</p>
+    </div>
+    <div class="loading-footer">
+      <span class="version-tag">CORE CREEPER v0.1 &middot; Шаг 1: данные и мир</span>
+      <span class="version-tag">Без сервера &middot; Без ассетов &middot; Чистый ES6+</span>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ИГРОВОЙ ХОЛСТ: весь мир рисуется сюда через CK.World.render  -->
+  <!-- ============================================================ -->
+  <canvas id="game-canvas" width="960" height="540"></canvas>
+
+  <!-- ============================================================ -->
+  <!-- КАРКАС HUD: заполняется ui.js на шаге 4                       -->
+  <!-- ============================================================ -->
+  <div id="hud-root" class="hud-root">
+    <div id="hud-stats" class="hud-stats"></div>
+    <div id="hud-skills" class="hud-skills"></div>
+    <div id="hotbar" class="hotbar"></div>
+    <div id="inventory-panel" class="panel panel-hidden"></div>
+    <div id="craft-panel" class="panel panel-hidden"></div>
+    <div id="chest-panel" class="panel panel-hidden"></div>
+    <div id="machine-panel" class="panel panel-hidden"></div>
+    <div id="tooltip" class="tooltip tooltip-hidden"></div>
+    <div id="toast-root" class="toast-root"></div>
+    <div id="dialog-root" class="dialog-root"></div>
+    <div id="vignette" class="vignette"></div>
+  </div>
+
+  <noscript>
+    <div class="noscript-warning">CORE CREEPER требует включенный JavaScript.</div>
+  </noscript>
+
+  <!-- ============================================================ -->
+  <!-- СКРИПТЫ: строго в заданном порядке, без модулей и fetch       -->
+  <!-- ============================================================ -->
+  <script src="data.js"></script>
+  <script src="world.js"></script>
+  <script src="lighting.js"></script>
+  <script src="player.js"></script>
+  <script src="entities.js"></script>
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+
+  <!-- ============================================================ -->
+  <!-- ДИАГНОСТИЧЕСКИЙ БУТСТРАП ШАГА 1                               -->
+  <!-- Работает ТОЛЬКО если main.js (шаг 5) ещё не подключён:        -->
+  <!-- генерирует мир и рисует миникарту превью прямо на холсте.     -->
+  <!-- Когда появится CK.Main (шаг 5), этот блок самоотключается.    -->
+  <!-- ============================================================ -->
+  <script>
+    (function bootstrapStepOne() {
+      'use strict';
+      if (window.CK && window.CK.Main) {
+        return;
+      }
+      var status = document.getElementById('loading-status');
+      var fill = document.getElementById('loading-bar-fill');
+      var tip = document.getElementById('loading-tip');
+      try {
+        if (!window.CK || !window.CK.DATA || !window.CK.World) {
+          throw new Error('data.js / world.js не загружены');
+        }
+        fill.style.width = '35%';
+        status.textContent = 'Генерация мира 256x256 (сид 20261220)...';
+        var report = window.CK.World.init(20261220);
+        fill.style.width = '80%';
+        var canvas = document.getElementById('game-canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        var ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#07080c';
+        ctx.fillRect(0, 0, 512, 512);
+        var mini = window.CK.World.renderMinimap();
+        ctx.drawImage(mini, 0, 0, 512, 512);
+        fill.style.width = '100%';
+        status.textContent = 'Шаг 1 готов: тайлов ' + report.tileCount +
+          ', диких корней ' + report.rootCount +
+          ', валунов 2x2 ' + report.boulderCount +
+          ', комнат ' + report.prefabCount + '.';
+        tip.textContent = 'Миникарта мира выше. Игровой цикл появится на шаге 5 (main.js).';
+      } catch (err) {
+        status.textContent = 'Ошибка шага 1: ' + err.message;
+        status.classList.add('loading-error');
+      }
+    })();
+  </script>
+</body>
+</html>

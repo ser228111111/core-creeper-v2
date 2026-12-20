@@ -1,0 +1,461 @@
+/* ==========================================================================
+   CORE CREEPER — style.css
+   Темная подземная тема. Пиксельный рендеринг. Каркас HUD для шага 4.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   СБРОС И БАЗА
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #07080c;
+  color: #cfd6e4;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  line-height: 1.4;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+img,
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* --------------------------------------------------------------------------
+   ИГРОВОЙ ХОЛСТ
+   -------------------------------------------------------------------------- */
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  background: #07080c;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: crosshair;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   ЭКРАН ЗАГРУЗКИ
+   -------------------------------------------------------------------------- */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(47, 185, 160, 0.08), transparent 60%),
+    radial-gradient(ellipse at 50% 90%, rgba(224, 90, 30, 0.06), transparent 55%),
+    #07080c;
+  transition: opacity 0.6s ease;
+}
+
+.loading-screen.loading-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px;
+}
+
+/* Пиксельная морда крипера 8x8 через box-shadow (масштаб 12px). */
+.creeper-face {
+  width: 96px;
+  height: 96px;
+  position: relative;
+  animation: creeper-bob 2.4s ease-in-out infinite;
+}
+
+.creeper-pixels {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background: #4caf50;
+  box-shadow:
+    12px 0 #2e7d32, 24px 0 #4caf50, 36px 0 #2e7d32,
+    48px 0 #4caf50, 60px 0 #2e7d32, 72px 0 #4caf50, 84px 0 #2e7d32,
+    0 12px #2e7d32, 12px 0 #4caf50, 24px 12px #4caf50, 36px 12px #2e7d32,
+    48px 12px #2e7d32, 60px 12px #4caf50, 72px 12px #2e7d32, 84px 12px #4caf50,
+    0 24px #4caf50, 12px 24px #0f2a12, 24px 24px #0f2a12, 36px 24px #4caf50,
+    48px 24px #2e7d32, 60px 24px #0f2a12, 72px 24px #0f2a12, 84px 24px #2e7d32,
+    0 36px #2e7d32, 12px 36px #0f2a12, 24px 36px #0f2a12, 36px 36px #2e7d32,
+    48px 36px #4caf50, 60px 36px #0f2a12, 72px 36px #0f2a12, 84px 36px #4caf50,
+    0 48px #4caf50, 12px 48px #2e7d32, 24px 48px #4caf50, 36px 48px #0f2a12,
+    48px 48px #0f2a12, 60px 48px #2e7d32, 72px 48px #4caf50, 84px 48px #2e7d32,
+    0 60px #2e7d32, 12px 60px #4caf50, 24px 60px #0f2a12, 36px 60px #0f2a12,
+    48px 60px #0f2a12, 60px 60px #0f2a12, 72px 60px #2e7d32, 84px 60px #4caf50,
+    0 72px #4caf50, 12px 72px #2e7d32, 24px 72px #0f2a12, 36px 72px #0f2a12,
+    48px 72px #0f2a12, 60px 72px #0f2a12, 72px 72px #4caf50, 84px 72px #2e7d32,
+    0 84px #2e7d32, 12px 84px #4caf50, 24px 84px #0f2a12, 36px 84px #2e7d32,
+    48px 84px #4caf50, 60px 84px #0f2a12, 72px 84px #2e7d32, 84px 84px #4caf50;
+}
+
+.game-logo {
+  font-size: 44px;
+  letter-spacing: 6px;
+  color: #e8ecf1;
+  text-shadow:
+    0 0 12px rgba(127, 231, 255, 0.35),
+    3px 3px 0 #0a3a32;
+}
+
+.logo-accent {
+  color: #4caf50;
+  text-shadow:
+    0 0 14px rgba(76, 175, 80, 0.5),
+    3px 3px 0 #1b4d1f;
+}
+
+.game-subtitle {
+  color: #7a8fa3;
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+
+.loading-bar-track {
+  width: 320px;
+  height: 14px;
+  border: 2px solid #2a2d33;
+  background: #0c0e14;
+  padding: 2px;
+}
+
+.loading-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2fb9a0, #7fe7ff);
+  transition: width 0.3s ease;
+  animation: bar-shimmer 1.2s linear infinite;
+  background-size: 200% 100%;
+}
+
+.loading-status {
+  color: #9aa0a8;
+  min-height: 20px;
+  text-align: center;
+  max-width: 520px;
+}
+
+.loading-status.loading-error {
+  color: #ff6a7a;
+}
+
+.loading-tip {
+  color: #55636f;
+  font-size: 12px;
+  font-style: italic;
+  text-align: center;
+  max-width: 480px;
+}
+
+.loading-footer {
+  position: absolute;
+  bottom: 14px;
+  display: flex;
+  gap: 24px;
+}
+
+.version-tag {
+  color: #3e4248;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   КАРКАС HUD
+   -------------------------------------------------------------------------- */
+.hud-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  display: none;
+}
+
+.hud-root > * {
+  pointer-events: none;
+}
+
+.hud-stats {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hud-skills {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.hotbar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(12, 14, 20, 0.85);
+  border: 2px solid #2a2d33;
+}
+
+.slot {
+  width: 44px;
+  height: 44px;
+  background: #12141c;
+  border: 2px solid #2a2d33;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.slot:hover {
+  border-color: #55636f;
+  background: #1a1d28;
+}
+
+.slot.slot-active {
+  border-color: #7fe7ff;
+  box-shadow: 0 0 8px rgba(127, 231, 255, 0.4);
+}
+
+.slot-count {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  font-size: 11px;
+  color: #e8ecf1;
+  text-shadow: 1px 1px 0 #07080c;
+}
+
+.slot canvas {
+  width: 32px;
+  height: 32px;
+}
+
+/* --------------------------------------------------------------------------
+   ПАНЕЛИ: инвентарь, крафт 3x3, сундук, машины
+   -------------------------------------------------------------------------- */
+.panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(12, 14, 20, 0.96);
+  border: 2px solid #3e4248;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+  padding: 14px;
+  min-width: 280px;
+}
+
+.panel-hidden {
+  display: none;
+}
+
+.panel-title {
+  color: #7fe7ff;
+  letter-spacing: 2px;
+  font-size: 13px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #2a2d33;
+  padding-bottom: 6px;
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 44px);
+  gap: 4px;
+}
+
+.craft-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 4px;
+}
+
+.craft-arrow {
+  color: #55636f;
+  font-size: 22px;
+  align-self: center;
+  padding: 0 10px;
+}
+
+.craft-result {
+  border-color: #c99a1e;
+}
+
+.craft-row {
+  display: flex;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   ТУЛТИП, ТОСТЫ, ДИАЛОГИ
+   -------------------------------------------------------------------------- */
+.tooltip {
+  position: absolute;
+  z-index: 40;
+  background: rgba(7, 8, 12, 0.95);
+  border: 1px solid #3e4248;
+  padding: 8px 10px;
+  max-width: 240px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.tooltip-hidden {
+  display: none;
+}
+
+.tooltip-name {
+  color: #e8ecf1;
+  font-weight: bold;
+}
+
+.tooltip-desc {
+  color: #7a8fa3;
+  margin-top: 4px;
+}
+
+.tooltip-tier {
+  color: #c99a1e;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.toast-root {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.toast {
+  background: rgba(12, 14, 20, 0.95);
+  border: 2px solid #c99a1e;
+  padding: 8px 16px;
+  color: #ffe066;
+  animation: toast-in 0.3s ease;
+  font-size: 13px;
+}
+
+.toast-achievement {
+  border-color: #7fe7ff;
+  color: #c9f6ff;
+}
+
+.dialog-root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.noscript-warning {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #07080c;
+  color: #ff6a7a;
+  font-size: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   АНИМАЦИИ
+   -------------------------------------------------------------------------- */
+@keyframes creeper-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes bar-shimmer {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------------------------------------------------------
+   СКРОЛЛБАРЫ И АДАПТИВ
+   -------------------------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0c0e14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a2d33;
+  border: 1px solid #3e4248;
+}
+
+@media (max-width: 720px) {
+  .game-logo {
+    font-size: 28px;
+    letter-spacing: 3px;
+  }
+  .inv-grid {
+    grid-template-columns: repeat(6, 40px);
+  }
+  .slot {
+    width: 40px;
+    height: 40px;
+  }
+}
